@@ -27,7 +27,7 @@ import struct
 import sys
 import zipfile
 
-__version__ = '1.2.0'
+__version__ = '1.2.1'
 
 M = b'\x7fELF\x02\x01\x01\x00'
 SIGS = (b'\x03\x00\xb7\x00\x01\x00\x00\x00', b'\x03\x00\x28\x00\x01\x00\x00\x00',
@@ -60,6 +60,9 @@ MSG = {
     'path_missing': '路径不存在，跳过: {p}',
     'prompt_in': '请输入安装包路径（回车执行，输入空行退出）:',
     'prompt_ask': '> ',
+    'mode_tail': 'DEX 尾部',
+    'mode_class': 'DEX 常量池',
+    'mode_lib': '普通 lib',
   },
   'zh-TW': {
     'desc': '靜態擷取 Epic Protect（epicso）加固 APK 中藏起來的原生函式庫（.so）',
@@ -75,6 +78,9 @@ MSG = {
     'path_missing': '路徑不存在，跳過: {p}',
     'prompt_in': '請輸入安裝包路徑（Enter 執行，空行結束）:',
     'prompt_ask': '> ',
+    'mode_tail': 'DEX 尾端',
+    'mode_class': 'DEX 常數池',
+    'mode_lib': '一般 lib',
   },
   'en': {
     'desc': 'Statically extract native libraries (.so) hidden in Epic Protect (epicso) hardened APKs',
@@ -90,6 +96,9 @@ MSG = {
     'path_missing': 'path does not exist, skipped: {p}',
     'prompt_in': 'Enter APK path (Enter to run, blank line to quit):',
     'prompt_ask': '> ',
+    'mode_tail': 'DEX tail',
+    'mode_class': 'DEX string pool',
+    'mode_lib': 'plain lib',
   },
 }
 
@@ -425,17 +434,17 @@ def run(p, out=None):
     ev = names(ds, P); cand = list(dict.fromkeys(n for n, _ in ev))
     for n, d in ds:
       for b in tail(d):
-        pays.append([b, 'dex尾部', ABI[struct.unpack_from('<H', b, 18)[0]], True, None])
+        pays.append([b, 'dex-tail', ABI[struct.unpack_from('<H', b, 18)[0]], True, None])
     for b, _src in cls(ds, P):
-      pays.append([b, 'DEX类', ABI[struct.unpack_from('<H', b, 18)[0]], True, None])
+      pays.append([b, 'dex-class', ABI[struct.unpack_from('<H', b, 18)[0]], True, None])
   for n, b in libs:
     if elflen(b, True):
       pays.append([b, None, n.split('/')[1] if n.count('/') > 1 else 'unknown', False, n.split('/')[-1]])
   if not pays:
     log(t('not_payload', p=p)); return 0
-  libd = 'dex尾部' if any(x[1] == 'dex尾部' for x in pays) else ('DEX类' if any(x[1] == 'DEX类' for x in pays) else 'lib')
-  md = [x for x in ('dex尾部', 'DEX类') if any(y[1] == x for y in pays)]
-  log(t('mode', m='+'.join(md) or 'lib'))
+  libd = 'dex-tail' if any(x[1] == 'dex-tail' for x in pays) else ('dex-class' if any(x[1] == 'dex-class' for x in pays) else 'lib')
+  md_ids = [x for x in ('dex-tail', 'dex-class') if any(y[1] == x for y in pays)]
+  log(t('mode', m='+'.join(t('mode_' + x.split('-')[-1]) for x in md_ids) or t('mode_lib')))
   used, rows = set(), []
   for b, mdir, abi, h, hint in pays:
     sn = soname(b) or ''

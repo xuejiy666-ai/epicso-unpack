@@ -20,8 +20,8 @@
 
 | 樣本 | 識別模式 | 匯出 | 驗證 |
 |---|---|---|---|
-| 尾部樣本 2.0 MB | `dex尾部` | 6 個 `.so`，涵蓋 arm64-v8a / armeabi-v7a / x86 / x86_64 | `file` 均判定為有效 ELF，ABI 正確 |
-| DEX 類樣本 620 KB | `DEX類` | 1 個 `libEpicD2C.so`（arm64-v8a，590 KB） | `readelf -d` SONAME 正確、BuildID 完整 |
+| 尾部樣本 2.0 MB | `dex-tail` | 6 個 `.so`，涵蓋 arm64-v8a / armeabi-v7a / x86 / x86_64 | `file` 均判定為有效 ELF，ABI 正確 |
+| DEX 類樣本 620 KB | `dex-class` | 1 個 `libEpicD2C.so`（arm64-v8a，590 KB） | `readelf -d` SONAME 正確、BuildID 完整 |
 
 樣本本身不隨倉庫散佈（`.gitignore` 已排除 `*.apk`），下面只有執行結果：
 

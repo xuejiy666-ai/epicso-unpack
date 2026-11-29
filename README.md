@@ -20,8 +20,8 @@
 
 | 样本 | 识别模式 | 导出 | 校验 |
 |---|---|---|---|
-| 尾部样本 2.0 MB | `dex尾部` | 6 个 `.so`，覆盖 arm64-v8a / armeabi-v7a / x86 / x86_64 | `file` 均识别为有效 ELF，ABI 正确 |
-| DEX 类样本 620 KB | `DEX类` | 1 个 `libEpicD2C.so`（arm64-v8a，590 KB） | `readelf -d` SONAME 正确，BuildID 完整 |
+| 尾部样本 2.0 MB | `dex-tail` | 6 个 `.so`，覆盖 arm64-v8a / armeabi-v7a / x86 / x86_64 | `file` 均识别为有效 ELF，ABI 正确 |
+| DEX 类样本 620 KB | `dex-class` | 1 个 `libEpicD2C.so`（arm64-v8a，590 KB） | `readelf -d` SONAME 正确，BuildID 完整 |
 
 样本本身不随仓库分发（`.gitignore` 里已排除 `*.apk`），下面只有运行结果：
 
@@ -44,6 +44,8 @@ python3 epicso_unpack.py app.apk -l en       # English
 英文输出示例：
 
 ![English output](docs/images/run-lang-en.png)
+
+> 输出目录统一用 ASCII 名（`dex-tail` / `dex-class` / `lib`），“存储模式”这行只是显示文案，随语言切换。
 
 ## 能做什么
 

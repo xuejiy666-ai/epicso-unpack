@@ -20,8 +20,8 @@ Two Epic Protect samples, one with payloads stitched at the DEX tail, one inside
 
 | Sample | Detected mode | Output | Check |
 |---|---|---|---|
-| tail sample, 2.0 MB | `dex尾部` | 6 `.so`, covering all four ABIs | `file` reports valid ELF, ABI correct |
-| DEX class sample, 620 KB | `DEX類` | one `libEpicD2C.so` (arm64-v8a, 590 KB) | `readelf -d` SONAME and BuildID intact |
+| tail sample, 2.0 MB | `dex-tail` | 6 `.so`, covering all four ABIs | `file` reports valid ELF, ABI correct |
+| DEX class sample, 620 KB | `dex-class` | one `libEpicD2C.so` (arm64-v8a, 590 KB) | `readelf -d` SONAME and BuildID intact |
 
 The samples themselves are not distributed here — `*.apk` is git-ignored. Only the results:
 
@@ -42,6 +42,8 @@ python3 epicso_unpack.py app.apk -l en       # English
 > `-h` body follows `-l`; argparse's own `usage:` / `options:` labels stay English.
 
 ![English output](docs/images/run-lang-en.png)
+
+> Output folders always use ASCII names (`dex-tail` / `dex-class` / `lib`); the “storage mode” line is display text and follows the chosen language.
 
 ## What it handles
 
