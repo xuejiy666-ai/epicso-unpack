@@ -12,7 +12,8 @@
 
 | 入口 | 位址 |
 |---|---|
-| 直接下載 `epicso_unpack.py` | <https://raw.githubusercontent.com/xuejiy666-ai/epicso-unpack/main/epicso_unpack.py> |
+| 國內鏡像（免翻牆，推薦） | <https://aka.doubaocdn.com/s/jpkcAkvjyP> |
+| GitHub 原版（raw） | <https://raw.githubusercontent.com/xuejiy666-ai/epicso-unpack/main/epicso_unpack.py> |
 | 備用線路（jsDelivr） | <https://cdn.jsdelivr.net/gh/xuejiy666-ai/epicso-unpack@main/epicso_unpack.py> |
 | 整包 zip（含文件與效果圖） | <https://github.com/xuejiy666-ai/epicso-unpack/archive/refs/heads/main.zip> |
 | 線上說明頁（大圖可直接看） | <https://xuejiy666-ai.github.io/epicso-unpack/> |
@@ -22,6 +23,8 @@
 ```bash
 python3 epicso_unpack.py app.apk -o out
 ```
+
+三個入口下到的檔案一致，SHA-256 校驗值：`1d14576f9ca765ed96af7a4b97d04cbad3e08471372b1fb1ba3f307eeee5feb3`
 
 ## 直連
 

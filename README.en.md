@@ -12,7 +12,8 @@ Standard library only, one file, no frida. The CLI speaks Simplified Chinese, Tr
 
 | Entry | URL |
 |---|---|
-| `epicso_unpack.py` | <https://raw.githubusercontent.com/xuejiy666-ai/epicso-unpack/main/epicso_unpack.py> |
+| Mirror (no VPN, recommended) | <https://aka.doubaocdn.com/s/jpkcAkvjyP> |
+| GitHub raw | <https://raw.githubusercontent.com/xuejiy666-ai/epicso-unpack/main/epicso_unpack.py> |
 | Mirror (jsDelivr) | <https://cdn.jsdelivr.net/gh/xuejiy666-ai/epicso-unpack@main/epicso_unpack.py> |
 | Whole repo zip | <https://github.com/xuejiy666-ai/epicso-unpack/archive/refs/heads/main.zip> |
 | Landing page with screenshots | <https://xuejiy666-ai.github.io/epicso-unpack/> |
@@ -22,6 +23,8 @@ It runs on your own machine; the APK is never uploaded anywhere:
 ```bash
 python3 epicso_unpack.py app.apk -o out
 ```
+
+All three entries serve the same file. SHA-256: `1d14576f9ca765ed96af7a4b97d04cbad3e08471372b1fb1ba3f307eeee5feb3`
 
 ## Direct links
 

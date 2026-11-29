@@ -81,18 +81,19 @@ a{color:var(--blue)}
 
 <h2 data-i18n="h_dl">下载脚本</h2>
 <div class="card">
-  <a class="btn" href="https://raw.githubusercontent.com/xuejiy666-ai/epicso-unpack/main/epicso_unpack.py" download>
-    <span data-i18n="dl1">下载 epicso_unpack.py</span>
-    <small data-i18n="dl1s">右键另存为也可以，单文件约 17 KB，不需要装任何依赖</small>
+  <a class="btn" href="https://aka.doubaocdn.com/s/jpkcAkvjyP">
+    <span data-i18n="dl1">国内镜像下载 epicso_unpack.py</span>
+    <small data-i18n="dl1s">免梯子，约 19 KB 单文件，与 GitHub 上完全一致</small>
   </a>
-  <a class="btn alt" href="https://cdn.jsdelivr.net/gh/xuejiy666-ai/epicso-unpack@main/epicso_unpack.py">
-    <span data-i18n="dl2">备用线路（jsDelivr）</span>
-    <small data-i18n="dl2s">raw 域名打不开时用这个</small>
+  <a class="btn alt" href="https://raw.githubusercontent.com/xuejiy666-ai/epicso-unpack/main/epicso_unpack.py" download>
+    <span data-i18n="dl2">GitHub 原版（raw）</span>
+    <small data-i18n="dl2s">能直连 GitHub 时用这个</small>
   </a>
   <a class="btn alt" href="https://github.com/xuejiy666-ai/epicso-unpack/archive/refs/heads/main.zip">
     <span data-i18n="dl3">下载整包 zip（含文档与效果图）</span>
   </a>
-  <p class="note" data-i18n="note">脚本在你自己的电脑上跑，APK 不会上传到任何服务器。</p>
+  <p class="note" data-i18n="note">脚本在你自己的电脑上跑，APK 不会上传到任何服务器。三个入口下到的文件一致，校验可用 SHA-256：</p>
+  <div class="cmd" style="margin-top:8px;font-size:12.5px;padding-right:52px">1d14576f9ca765ed96af7a4b97d04cbad3e08471372b1fb1ba3f307eeee5feb3<button class="copy" data-i18n="copy">复制</button></div>
 </div>
 
 <h2 data-i18n="h_use">本地怎么用</h2>
@@ -146,8 +147,8 @@ const I18N={
  zh:{sub:'静态提取 Epic Protect（epicso）加固 APK 里藏起来的原生库 <code>.so</code>',
   b1:'纯标准库',b2:'单文件',
   h_dl:'下载脚本',
-  dl1:'下载 epicso_unpack.py',dl1s:'右键另存为也可以，单文件约 17 KB，不需要装任何依赖',
-  dl2:'备用线路（jsDelivr）',dl2s:'raw 域名打不开时用这个',
+  dl1:'国内镜像下载 epicso_unpack.py',dl1s:'免梯子，约 19 KB 单文件，与 GitHub 上完全一致',
+  dl2:'GitHub 原版（raw）',dl2s:'能直连 GitHub 时用这个',
   dl3:'下载整包 zip（含文档与效果图）',
   note:'脚本在你自己的电脑上跑，APK 不会上传到任何服务器。',
   h_use:'本地怎么用',copy:'复制',
@@ -166,8 +167,8 @@ const I18N={
  tw:{sub:'靜態擷取 Epic Protect（epicso）加固 APK 裡藏起來的原生函式庫 <code>.so</code>',
   b1:'純標準函式庫',b2:'單一檔案',
   h_dl:'下載腳本',
-  dl1:'下載 epicso_unpack.py',dl1s:'右鍵另存也可以，單一檔案約 17 KB，不用安裝任何依賴',
-  dl2:'備用線路（jsDelivr）',dl2s:'raw 網域打不開時用這個',
+  dl1:'國內鏡像下載 epicso_unpack.py',dl1s:'免翻牆，約 19 KB 單一檔案，與 GitHub 上完全一致',
+  dl2:'GitHub 原版（raw）',dl2s:'能直連 GitHub 時用這個',
   dl3:'下載整包 zip（含文件與效果圖）',
   note:'腳本在你自己的電腦上執行，APK 不會上傳到任何伺服器。',
   h_use:'本機怎麼用',copy:'複製',
@@ -186,7 +187,7 @@ const I18N={
  en:{sub:'Statically extract native libraries <code>.so</code> hidden inside Epic Protect (epicso) hardened APKs',
   b1:'stdlib only',b2:'single file',
   h_dl:'Download the script',
-  dl1:'Download epicso_unpack.py',dl1s:'Or just save-as; ~17 KB, no dependencies',
+  dl1:'Download epicso_unpack.py',dl1s:'Or just save-as; ~19 KB, no dependencies',
   dl2:'Mirror (jsDelivr)',dl2s:'use this when the raw domain is unreachable',
   dl3:'Download repo zip (docs + screenshots)',
   note:'It runs on your own machine — the APK is never uploaded anywhere.',

@@ -12,7 +12,8 @@
 
 | 入口 | 地址 |
 |---|---|
-| 直接下载 `epicso_unpack.py` | <https://raw.githubusercontent.com/xuejiy666-ai/epicso-unpack/main/epicso_unpack.py> |
+| 国内镜像（免梯子，推荐） | <https://aka.doubaocdn.com/s/jpkcAkvjyP> |
+| GitHub 原版（raw） | <https://raw.githubusercontent.com/xuejiy666-ai/epicso-unpack/main/epicso_unpack.py> |
 | 备用线路（jsDelivr） | <https://cdn.jsdelivr.net/gh/xuejiy666-ai/epicso-unpack@main/epicso_unpack.py> |
 | 整包 zip（含文档与效果图） | <https://github.com/xuejiy666-ai/epicso-unpack/archive/refs/heads/main.zip> |
 | 在线说明页（大图能直接看） | <https://xuejiy666-ai.github.io/epicso-unpack/> |
@@ -22,6 +23,8 @@
 ```bash
 python3 epicso_unpack.py app.apk -o out
 ```
+
+三个入口下到的文件一致，SHA-256 校验值：`1d14576f9ca765ed96af7a4b97d04cbad3e08471372b1fb1ba3f307eeee5feb3`
 
 ## 直链
 
