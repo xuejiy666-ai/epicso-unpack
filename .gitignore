@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+epicso-out/
+out/
+*.apk
+*.dex
+*.so
+.DS_Store

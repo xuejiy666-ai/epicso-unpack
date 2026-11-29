@@ -1,0 +1,2 @@
+# 无需任何第三方依赖，Python 3.8+ 标准库即可运行。
+# 这一行留空是为了让 pip install -r requirements.txt 不报错。
