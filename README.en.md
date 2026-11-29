@@ -27,6 +27,18 @@ The samples themselves are not distributed here — `*.apk` is git-ignored. Only
 
 ![DEX string-pool mode output and verification](docs/images/run-dex-class.png)
 
+
+<details>
+<summary>Images not loading? (raw.githubusercontent is unreachable on some networks)</summary>
+
+- DEX tail mode: <https://aka.doubaocdn.com/s/C9XWZdi7Py>
+- DEX string-pool mode: <https://aka.doubaocdn.com/s/AmNDYLUQIB>
+- Trilingual output: <https://aka.doubaocdn.com/s/8eCxGhd2i2>
+- English output: <https://aka.doubaocdn.com/s/eyQQ286hfc>
+
+The files themselves live in this repo under `docs/images/`: <https://github.com/xuejiy666-ai/epicso-unpack/tree/main/docs/images>
+</details>
+
 ## Trilingual CLI
 
 Three message sets ship inside the script. Pick one with `-l / --lang`; `auto` (default) follows the system `LANG`:

@@ -27,6 +27,18 @@
 
 ![DEX 常量池模式输出与校验](docs/images/run-dex-class.png)
 
+
+<details>
+<summary>图片打不开？（raw.githubusercontent 在部分网络下不可达，点开看国内镜像）</summary>
+
+- DEX 尾部模式：<https://aka.doubaocdn.com/s/C9XWZdi7Py>
+- DEX 常量池模式：<https://aka.doubaocdn.com/s/AmNDYLUQIB>
+- 三语对照：<https://aka.doubaocdn.com/s/8eCxGhd2i2>
+- English 输出：<https://aka.doubaocdn.com/s/eyQQ286hfc>
+
+文件本身都在本仓库 `docs/images/` 目录里：<https://github.com/xuejiy666-ai/epicso-unpack/tree/main/docs/images>
+</details>
+
 ## 三语支持
 
 命令行文案内置简体中文、繁體中文、English 三套；`-l / --lang` 指定，`auto`（默认）跟随系统 `LANG`：
