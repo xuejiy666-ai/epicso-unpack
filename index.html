@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>epicso-unpack — 静态提取 Epic Protect 加固 APK 里的 .so</title>
+<meta name="description" content="epicso-unpack：纯标准库单文件脚本，静态提取 Epic Protect（epicso）加固 APK 中隐藏的原生库，按 ABI 归类。支持简体中文 / 繁體中文 / English。">
+<style>
+:root{
+  --bg:#f2f2f7; --card:#fff; --ink:#1c1c1e; --ink2:#6e6e73; --line:#e5e5ea;
+  --blue:#007aff; --green:#34c759; --shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.06);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0b0b0d;--card:#1c1c1e;--ink:#f2f2f7;--ink2:#a1a1a6;--line:#2c2c2e;--blue:#0a84ff;
+        --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.6 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;
+  padding:32px 18px 64px}
+.wrap{max-width:760px;margin:0 auto}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:30px;line-height:1.2;margin:0 0 6px;letter-spacing:-.02em}
+.sub{color:var(--ink2);margin:0;font-size:15px}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.badge{font-size:12px;color:var(--ink2);background:var(--card);border:1px solid var(--line);
+  border-radius:999px;padding:3px 10px}
+.lang{display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
+.lang button{border:0;background:transparent;color:var(--ink2);font:inherit;font-size:13px;padding:5px 12px;border-radius:999px;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--blue);color:#fff}
+h2{font-size:19px;margin:34px 0 12px;letter-spacing:-.01em}
+.card{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:20px}
+.btn{display:block;text-decoration:none;border-radius:14px;padding:14px 16px;margin:0 0 10px;
+  background:var(--blue);color:#fff;font-weight:600;text-align:center;font-size:16px}
+.btn.alt{background:transparent;color:var(--blue);border:1px solid var(--line);font-weight:500}
+.btn small{display:block;font-weight:400;font-size:12.5px;opacity:.75;margin-top:2px}
+.note{color:var(--ink2);font-size:13.5px;margin:10px 2px 0}
+.cmd{position:relative;background:#111114;color:#e8eaed;border-radius:14px;padding:16px 52px 16px 16px;
+  font:14px/1.9 ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Noto Sans Mono",monospace;overflow:auto}
+.cmd .p{color:#5ad48f;user-select:none}
+.copy{position:absolute;top:10px;right:10px;border:1px solid #35353a;background:#1c1c20;color:#c8ccd4;
+  border-radius:8px;font:12px/1 -apple-system,sans-serif;padding:6px 10px;cursor:pointer}
+.shot{display:block;width:100%;border-radius:14px;border:1px solid var(--line);margin:0 0 14px}
+.shot:last-child{margin-bottom:0}
+.steps{display:grid;gap:10px}
+.step{display:flex;gap:12px;align-items:flex-start}
+.num{flex:0 0 26px;height:26px;border-radius:999px;background:var(--blue);color:#fff;
+  font-size:13px;font-weight:600;display:grid;place-items:center}
+.step p{margin:0;font-size:15px;color:var(--ink)}
+.step p span{display:block;color:var(--ink2);font-size:13.5px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--ink2);font-weight:500;font-size:13px}
+tbody tr:last-child td{border-bottom:0}
+code{font:13.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:rgba(120,120,128,.14);
+  padding:1px 5px;border-radius:5px}
+footer{color:var(--ink2);font-size:13px;margin-top:34px;text-align:center}
+a{color:var(--blue)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="top">
+  <div>
+    <h1>epicso-unpack</h1>
+    <p class="sub" data-i18n="sub">静态提取 Epic Protect（epicso）加固 APK 里藏起来的原生库 <code>.so</code></p>
+    <div class="badges">
+      <span class="badge" data-i18n="b1">纯标准库</span>
+      <span class="badge" data-i18n="b2">单文件</span>
+      <span class="badge">Python 3.8+</span>
+      <span class="badge">MIT</span>
+    </div>
+  </div>
+  <div class="lang" role="group" aria-label="language">
+    <button data-set="zh" aria-pressed="true">简体</button>
+    <button data-set="tw" aria-pressed="false">繁體</button>
+    <button data-set="en" aria-pressed="false">EN</button>
+  </div>
+</div>
+
+<h2 data-i18n="h_dl">下载脚本</h2>
+<div class="card">
+  <a class="btn" href="https://raw.githubusercontent.com/xuejiy666-ai/epicso-unpack/main/epicso_unpack.py" download>
+    <span data-i18n="dl1">下载 epicso_unpack.py</span>
+    <small data-i18n="dl1s">右键另存为也可以，单文件约 17 KB，不需要装任何依赖</small>
+  </a>
+  <a class="btn alt" href="https://cdn.jsdelivr.net/gh/xuejiy666-ai/epicso-unpack@main/epicso_unpack.py">
+    <span data-i18n="dl2">备用线路（jsDelivr）</span>
+    <small data-i18n="dl2s">raw 域名打不开时用这个</small>
+  </a>
+  <a class="btn alt" href="https://github.com/xuejiy666-ai/epicso-unpack/archive/refs/heads/main.zip">
+    <span data-i18n="dl3">下载整包 zip（含文档与效果图）</span>
+  </a>
+  <p class="note" data-i18n="note">脚本在你自己的电脑上跑，APK 不会上传到任何服务器。</p>
+</div>
+
+<h2 data-i18n="h_use">本地怎么用</h2>
+<div class="card">
+  <div class="cmd"><button class="copy" data-i18n="copy">复制</button><span class="p">$ </span>python3 epicso_unpack.py app.apk -o out</div>
+  <div class="steps" style="margin-top:16px">
+    <div class="step"><div class="num">1</div><p data-i18n="s1">下载脚本<span>放到任意目录，Windows / Linux / macOS 都行</span></p></div>
+    <div class="step"><div class="num">2</div><p data-i18n="s2">把 APK 丢进同一个目录<span>或者用绝对路径，也可以直接传一个目录批量跑</span></p></div>
+    <div class="step"><div class="num">3</div><p data-i18n="s3">运行命令，产物落在 <code>out/dex-tail/包名/ABI/*.so</code><span>Windows 也可以双击 <code>run.bat</code>，它会先检查 python 是否在 PATH 里</span></p></div>
+  </div>
+</div>
+
+<h2 data-i18n="h_shot">真实运行效果</h2>
+<div class="card">
+  <img class="shot" src="docs/images/run-dex-tail.png" alt="DEX 尾部模式输出">
+  <img class="shot" src="docs/images/run-dex-class.png" alt="DEX 常量池模式输出与 readelf 校验">
+  <img class="shot" src="docs/images/run-lang-tri.png" alt="三语输出对照">
+</div>
+
+<h2 data-i18n="h_lang">三种语言</h2>
+<div class="card">
+  <table>
+    <thead><tr><th data-i18n="th1">参数</th><th data-i18n="th2">界面语言</th></tr></thead>
+    <tbody>
+      <tr><td><code>-l zh</code></td><td data-i18n="l1">简体中文</td></tr>
+      <tr><td><code>-l zh-TW</code></td><td data-i18n="l2">繁體中文</td></tr>
+      <tr><td><code>-l en</code></td><td data-i18n="l3">English</td></tr>
+      <tr><td data-i18n="l4a">不传</td><td data-i18n="l4b">跟随系统 LANG：zh_CN → 简体，zh_TW / zh_HK → 繁體，en_* → English</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2 data-i18n="h_how">大概是怎么做的</h2>
+<div class="card">
+  <div class="steps">
+    <div class="step"><div class="num">1</div><p data-i18n="w1">判断加固形态<span>扫 DEX 数据区找 ELF 魔数 / ARM 段签名，或常量池里的 base64 前缀 f0VMRg</span></p></div>
+    <div class="step"><div class="num">2</div><p data-i18n="w2">定位载荷<span>解析 class_defs / code_item，按 opcode 宽度走字节码，读 ProtectSo(...) 的字符串参数</span></p></div>
+    <div class="step"><div class="num">3</div><p data-i18n="w3">重组写盘<span>拼接 base64、校验 ELF 头与 section 表长度，按 ABI 与 so 名归档</span></p></div>
+  </div>
+  <p class="note" data-i18n="more">细节见仓库 <a href="https://github.com/xuejiy666-ai/epicso-unpack/blob/main/docs/原理说明.md">docs/原理说明.md</a></p>
+</div>
+
+<footer>
+  <div data-i18n="foot">仅供对自己拥有或已获授权的应用做静态分析 · MIT License</div>
+  <div style="margin-top:6px"><a href="https://github.com/xuejiy666-ai/epicso-unpack">GitHub 仓库</a></div>
+</footer>
+</div>
+
+<script>
+const I18N={
+ zh:{sub:'静态提取 Epic Protect（epicso）加固 APK 里藏起来的原生库 <code>.so</code>',
+  b1:'纯标准库',b2:'单文件',
+  h_dl:'下载脚本',
+  dl1:'下载 epicso_unpack.py',dl1s:'右键另存为也可以，单文件约 17 KB，不需要装任何依赖',
+  dl2:'备用线路（jsDelivr）',dl2s:'raw 域名打不开时用这个',
+  dl3:'下载整包 zip（含文档与效果图）',
+  note:'脚本在你自己的电脑上跑，APK 不会上传到任何服务器。',
+  h_use:'本地怎么用',copy:'复制',
+  s1:'下载脚本<span>放到任意目录，Windows / Linux / macOS 都行</span>',
+  s2:'把 APK 丢进同一个目录<span>或者用绝对路径，也可以直接传一个目录批量跑</span>',
+  s3:'运行命令，产物落在 <code>out/dex-tail/包名/ABI/*.so</code><span>Windows 也可以双击 <code>run.bat</code>，它会先检查 python 是否在 PATH 里</span>',
+  h_shot:'真实运行效果',h_lang:'三种语言',
+  th1:'参数',th2:'界面语言',l1:'简体中文',l2:'繁體中文',l3:'English',
+  l4a:'不传',l4b:'跟随系统 LANG：zh_CN → 简体，zh_TW / zh_HK → 繁體，en_* → English',
+  h_how:'大概是怎么做的',
+  w1:'判断加固形态<span>扫 DEX 数据区找 ELF 魔数 / ARM 段签名，或常量池里的 base64 前缀 f0VMRg</span>',
+  w2:'定位载荷<span>解析 class_defs / code_item，按 opcode 宽度走字节码，读 ProtectSo(...) 的字符串参数</span>',
+  w3:'重组写盘<span>拼接 base64、校验 ELF 头与 section 表长度，按 ABI 与 so 名归档</span>',
+  more:'细节见仓库 <a href="https://github.com/xuejiy666-ai/epicso-unpack/blob/main/docs/原理说明.md">docs/原理说明.md</a>',
+  foot:'仅供对自己拥有或已获授权的应用做静态分析 · MIT License'},
+ tw:{sub:'靜態擷取 Epic Protect（epicso）加固 APK 裡藏起來的原生函式庫 <code>.so</code>',
+  b1:'純標準函式庫',b2:'單一檔案',
+  h_dl:'下載腳本',
+  dl1:'下載 epicso_unpack.py',dl1s:'右鍵另存也可以，單一檔案約 17 KB，不用安裝任何依賴',
+  dl2:'備用線路（jsDelivr）',dl2s:'raw 網域打不開時用這個',
+  dl3:'下載整包 zip（含文件與效果圖）',
+  note:'腳本在你自己的電腦上執行，APK 不會上傳到任何伺服器。',
+  h_use:'本機怎麼用',copy:'複製',
+  s1:'下載腳本<span>放到任意目錄，Windows / Linux / macOS 都行</span>',
+  s2:'把 APK 放進同一個目錄<span>或用絕對路徑，也可以直接傳一個目錄批次處理</span>',
+  s3:'執行指令，產物落在 <code>out/dex-tail/套件名/ABI/*.so</code><span>Windows 也可雙擊 <code>run.bat</code>，它會先檢查 python 是否在 PATH 內</span>',
+  h_shot:'實際執行效果',h_lang:'三種語言',
+  th1:'參數',th2:'介面語言',l1:'简体中文',l2:'繁體中文',l3:'English',
+  l4a:'不指定',l4b:'跟隨系統 LANG：zh_CN → 簡體，zh_TW / zh_HK → 繁體，en_* → English',
+  h_how:'大致怎麼做的',
+  w1:'判斷加固形態<span>掃 DEX 資料區找 ELF 魔數 / ARM 區段簽名，或常數池裡的 base64 前綴 f0VMRg</span>',
+  w2:'定位載荷<span>解析 class_defs / code_item，依 opcode 寬度走位元碼，讀 ProtectSo(...) 的字串參數</span>',
+  w3:'重組落盤<span>拼接 base64、驗證 ELF 標頭與 section 表長度，依 ABI 與 so 名稱歸檔</span>',
+  more:'細節見倉庫 <a href="https://github.com/xuejiy666-ai/epicso-unpack/blob/main/docs/原理说明.md">docs/原理说明.md</a>',
+  foot:'僅供對自己擁有或已獲授權的應用做靜態分析 · MIT License'},
+ en:{sub:'Statically extract native libraries <code>.so</code> hidden inside Epic Protect (epicso) hardened APKs',
+  b1:'stdlib only',b2:'single file',
+  h_dl:'Download the script',
+  dl1:'Download epicso_unpack.py',dl1s:'Or just save-as; ~17 KB, no dependencies',
+  dl2:'Mirror (jsDelivr)',dl2s:'use this when the raw domain is unreachable',
+  dl3:'Download repo zip (docs + screenshots)',
+  note:'It runs on your own machine — the APK is never uploaded anywhere.',
+  h_use:'Run it locally',copy:'Copy',
+  s1:'Download the script<span>put it anywhere; Windows / Linux / macOS all fine</span>',
+  s2:'Drop your APK next to it<span>absolute paths work too, and a directory is scanned recursively</span>',
+  s3:'Run the command; results land in <code>out/dex-tail/package/ABI/*.so</code><span>On Windows just double-click <code>run.bat</code>, it checks python on PATH first</span>',
+  h_shot:'Real output',h_lang:'Three languages',
+  th1:'Flag',th2:'UI language',l1:'简体中文',l2:'繁體中文',l3:'English',
+  l4a:'omitted',l4b:'follows system LANG: zh_CN → Simplified, zh_TW / zh_HK → Traditional, en_* → English',
+  h_how:'How it works',
+  w1:'Detect the layout<span>scan the DEX data region for ELF magic / ARM prologues, or the f0VMRg prefix in the string pool</span>',
+  w2:'Locate the payload<span>parse class_defs / code_item, walk bytecode by opcode width, read the string argument of ProtectSo(...)</span>',
+  w3:'Rebuild and write<span>concatenate base64, validate the ELF header and section table, file by ABI and soname</span>',
+  more:'Details in <a href="https://github.com/xuejiy666-ai/epicso-unpack/blob/main/docs/principle.en.md">docs/principle.en.md</a>',
+  foot:'For static analysis of apps you own or are authorized to test · MIT License'}};
+
+const set=lang=>{
+  curLang=lang;
+  document.documentElement.lang = lang==='tw'?'zh-Hant':lang==='en'?'en':'zh-CN';
+  const d=I18N[lang];
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const k=el.dataset.i18n; if(!d[k]) return;
+    if(k==='s1'||k==='s2'||k==='s3'||k==='w1'||k==='w2'||k==='w3') el.innerHTML=d[k];
+    else if(k==='sub'||k==='more') el.innerHTML=d[k];
+    else el.textContent=d[k];
+  });
+  document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.set===lang)));
+  try{localStorage.setItem('epi-lang',lang)}catch(e){}
+};
+document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>set(b.dataset.set));
+let curLang='zh';
+document.querySelector('.copy').onclick=e=>{
+  const btn=e.target, label=I18N[curLang].copy;
+  navigator.clipboard.writeText('python3 epicso_unpack.py app.apk -o out').then(()=>{
+    btn.textContent='✓'; setTimeout(()=>btn.textContent=label,1200);
+  }).catch(()=>{});
+};
+let saved='zh'; try{saved=localStorage.getItem('epi-lang')||'zh'}catch(e){}
+set(saved);
+</script>
+</body>
+</html>

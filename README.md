@@ -8,6 +8,21 @@
 
 ![DEX 尾部模式输出](docs/images/run-dex-tail.png)
 
+## ⬇ 下载脚本（先做这一步）
+
+| 入口 | 地址 |
+|---|---|
+| 直接下载 `epicso_unpack.py` | <https://raw.githubusercontent.com/xuejiy666-ai/epicso-unpack/main/epicso_unpack.py> |
+| 备用线路（jsDelivr） | <https://cdn.jsdelivr.net/gh/xuejiy666-ai/epicso-unpack@main/epicso_unpack.py> |
+| 整包 zip（含文档与效果图） | <https://github.com/xuejiy666-ai/epicso-unpack/archive/refs/heads/main.zip> |
+| 在线说明页（大图能直接看） | <https://xuejiy666-ai.github.io/epicso-unpack/> |
+
+下载后在你自己的电脑上跑，APK 不会被上传到任何服务器：
+
+```bash
+python3 epicso_unpack.py app.apk -o out
+```
+
 ## 直链
 
 - 脚本（右键另存为）：<https://raw.githubusercontent.com/xuejiy666-ai/epicso-unpack/main/epicso_unpack.py>
