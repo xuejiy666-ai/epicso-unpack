@@ -27,7 +27,7 @@ import struct
 import sys
 import zipfile
 
-__version__ = '1.1.0'
+__version__ = '1.2.0'
 
 M = b'\x7fELF\x02\x01\x01\x00'
 SIGS = (b'\x03\x00\xb7\x00\x01\x00\x00\x00', b'\x03\x00\x28\x00\x01\x00\x00\x00',
@@ -41,6 +41,78 @@ def log(*a):
   """普通进度输出，-q 时静默。"""
   if not QUIET:
     print(*a)
+
+# ---------------------------------------------------------------- 多语言
+LANGS = ('zh', 'zh-TW', 'en')
+
+MSG = {
+  'zh': {
+    'desc': '静态提取 Epic Protect（epicso）加固 APK 中隐藏的原生库（.so）',
+    'paths': 'APK / DEX / SO 文件或目录，目录会递归扫描',
+    'out': '输出根目录（默认 ./epicso-out）',
+    'quiet': '只输出最终结果路径，静默逐文件输出',
+    'lang': '输出语言：auto 跟随系统，或 zh / zh-TW / en',
+    'epilog': '示例: python3 epicso_unpack.py app.apk -o out',
+    'no_file': '文件不存在: {p}',
+    'not_payload': '不是 epicso 隐藏载荷，跳过: {p}',
+    'mode': '存储模式: {m}',
+    'summary': '共导出 {n} 个文件，目录: {d}',
+    'path_missing': '路径不存在，跳过: {p}',
+    'prompt_in': '请输入安装包路径（回车执行，输入空行退出）:',
+    'prompt_ask': '> ',
+  },
+  'zh-TW': {
+    'desc': '靜態擷取 Epic Protect（epicso）加固 APK 中藏起來的原生函式庫（.so）',
+    'paths': 'APK / DEX / SO 檔案或目錄，目錄會遞迴掃描',
+    'out': '輸出根目錄（預設 ./epicso-out）',
+    'quiet': '只輸出最終結果路徑，逐檔訊息靜音',
+    'lang': '輸出語言：auto 跟隨系統，或 zh / zh-TW / en',
+    'epilog': '範例: python3 epicso_unpack.py app.apk -o out',
+    'no_file': '檔案不存在: {p}',
+    'not_payload': '不是 epicso 隱藏載荷，跳過: {p}',
+    'mode': '儲存模式: {m}',
+    'summary': '共匯出 {n} 個檔案，目錄: {d}',
+    'path_missing': '路徑不存在，跳過: {p}',
+    'prompt_in': '請輸入安裝包路徑（Enter 執行，空行結束）:',
+    'prompt_ask': '> ',
+  },
+  'en': {
+    'desc': 'Statically extract native libraries (.so) hidden in Epic Protect (epicso) hardened APKs',
+    'paths': 'APK / DEX / SO files, or a directory (scanned recursively)',
+    'out': 'output root directory (default ./epicso-out)',
+    'quiet': 'print only the final result, silence per-file messages',
+    'lang': 'output language: auto (system locale), zh, zh-TW or en',
+    'epilog': 'example: python3 epicso_unpack.py app.apk -o out',
+    'no_file': 'no such file: {p}',
+    'not_payload': 'not an epicso payload, skipped: {p}',
+    'mode': 'storage mode: {m}',
+    'summary': 'exported {n} file(s) to: {d}',
+    'path_missing': 'path does not exist, skipped: {p}',
+    'prompt_in': 'Enter APK path (Enter to run, blank line to quit):',
+    'prompt_ask': '> ',
+  },
+}
+
+LANG = 'zh'
+
+
+def detect_lang():
+  """按环境变量推断界面语言，认不出来就用简体中文。"""
+  v = (os.environ.get('LC_ALL') or os.environ.get('LC_MESSAGES')
+       or os.environ.get('LANG') or '').lower()
+  if not v or v.startswith(('zh_cn', 'zh-hans', 'zh_cn')):
+    return 'zh'
+  if v.startswith('zh'):
+    return 'zh-TW'
+  if v.startswith('en'):
+    return 'en'
+  return 'zh'
+
+
+def t(key, **kw):
+  """取当前语言的文案，缺失时回退简体中文。"""
+  s = MSG.get(LANG, MSG['zh']).get(key) or MSG['zh'][key]
+  return s.format(**kw) if kw else s
 W = [1] * 256
 for _i, _w in {0x02:2,0x03:3,0x05:2,0x06:3,0x08:2,0x09:3,0x13:2,0x14:3,0x15:2,
                0x16:2,0x17:3,0x18:5,0x19:2,0x1a:2,0x1b:3,0x1c:2,0x1f:2,0x20:2,
@@ -329,7 +401,7 @@ def load(p):
 def run(p, out=None):
   out = out or DEFAULT_OUT
   if not os.path.isfile(p):
-    log('文件不存在:', p); return 0
+    log(t('no_file', p=p)); return 0
   ds, stem = load(p), os.path.splitext(os.path.basename(p))[0]
   pn, libs = stem, []
   if zipfile.is_zipfile(p):
@@ -360,10 +432,10 @@ def run(p, out=None):
     if elflen(b, True):
       pays.append([b, None, n.split('/')[1] if n.count('/') > 1 else 'unknown', False, n.split('/')[-1]])
   if not pays:
-    log('不是 epicso 隐藏载荷，跳过:', p); return 0
+    log(t('not_payload', p=p)); return 0
   libd = 'dex尾部' if any(x[1] == 'dex尾部' for x in pays) else ('DEX类' if any(x[1] == 'DEX类' for x in pays) else 'lib')
   md = [x for x in ('dex尾部', 'DEX类') if any(y[1] == x for y in pays)]
-  log('存储模式:', '+'.join(md) or 'lib')
+  log(t('mode', m='+'.join(md) or 'lib'))
   used, rows = set(), []
   for b, mdir, abi, h, hint in pays:
     sn = soname(b) or ''
@@ -422,20 +494,42 @@ def collect(paths):
     elif os.path.isfile(f):
       ap.append(f)
     else:
-      print('路径不存在，跳过:', f)
+      print(t('path_missing', p=f))
   return ap
 
 
+def scan_lang(argv):
+  """解析前先扫一遍 --lang，好让 -h 的帮助文本也是对应语言。"""
+  args = list(sys.argv[1:] if argv is None else argv)
+  for i, x in enumerate(args):
+    if x in ('-l', '--lang') and i + 1 < len(args):
+      return args[i + 1]
+    if x.startswith('--lang='):
+      return x.split('=', 1)[1]
+  return 'auto'
+
+
 def main(argv=None):
+  global LANG
+  LANG = scan_lang(argv)
+  LANG = detect_lang() if LANG in ('auto', '', None) else LANG
+  if LANG not in LANGS:
+    LANG = 'zh'
+
   ap_ = argparse.ArgumentParser(
     prog='epicso-unpack',
-    description='静态提取 Epic Protect（epicso）加固 APK 中隐藏的原生库（.so）',
-    epilog='示例: python3 epicso_unpack.py app.apk -o out')
-  ap_.add_argument('paths', nargs='*', help='APK / DEX / SO 文件或目录，目录会递归扫描')
-  ap_.add_argument('-o', '--out', default=DEFAULT_OUT, help='输出根目录（默认 ./epicso-out）')
-  ap_.add_argument('-q', '--quiet', action='store_true', help='只输出最终结果路径')
-  ap_.add_argument('-V', '--version', action='version', version='epicso-unpack ' + __version__)
+    description=t('desc'),
+    epilog=t('epilog'),
+    formatter_class=argparse.RawDescriptionHelpFormatter)
+  ap_.add_argument('paths', nargs='*', help=t('paths'))
+  ap_.add_argument('-o', '--out', default=DEFAULT_OUT, metavar='DIR', help=t('out'))
+  ap_.add_argument('-q', '--quiet', action='store_true', help=t('quiet'))
+  ap_.add_argument('-l', '--lang', default=LANG, choices=('auto',) + LANGS,
+                   help=t('lang'))
+  ap_.add_argument('-V', '--version', action='version',
+                   version='epicso-unpack ' + __version__)
   a = ap_.parse_args(argv)
+
   global QUIET
   QUIET = a.quiet
 
@@ -443,13 +537,13 @@ def main(argv=None):
     total = 0
     for p in collect(a.paths):
       total += run(p, a.out)
-    print('共导出 %d 个文件，目录: %s' % (total, os.path.abspath(a.out)))
+    print(t('summary', n=total, d=os.path.abspath(a.out)))
     return 0 if total else 1
 
-  print('请输入安装包路径（回车执行，输入空行退出）:')
+  print(t('prompt_in'))
   while True:
     try:
-      s = input('> ').strip().strip('"\'')
+      s = input(t('prompt_ask')).strip().strip('"\'')
     except (EOFError, KeyboardInterrupt):
       break
     if not s:

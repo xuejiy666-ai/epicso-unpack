@@ -80,5 +80,42 @@ class TestRunSafety(unittest.TestCase):
       os.unlink(p)
 
 
+class TestI18n(unittest.TestCase):
+  def test_three_sets_complete(self):
+    keys = set(ep.MSG['zh'])
+    for lang in ('zh-TW', 'en'):
+      self.assertEqual(keys, set(ep.MSG[lang]), lang)
+
+  def test_detect(self):
+    import os as _os
+    cases = {'': 'zh', 'zh_CN.UTF-8': 'zh', 'zh_TW.UTF-8': 'zh-TW',
+             'zh_HK.UTF-8': 'zh-TW', 'en_US.UTF-8': 'en', 'C.UTF-8': 'zh'}
+    keep = {k: _os.environ.get(k) for k in ('LANG', 'LC_ALL', 'LC_MESSAGES')}
+    try:
+      _os.environ.pop('LC_ALL', None)
+      _os.environ.pop('LC_MESSAGES', None)
+      for env, expect in cases.items():
+        _os.environ['LANG'] = env
+        self.assertEqual(ep.detect_lang(), expect, env)
+    finally:
+      for k, v in keep.items():
+        if v is None:
+          _os.environ.pop(k, None)
+        else:
+          _os.environ[k] = v
+
+  def test_t_fallback_and_format(self):
+    saved = ep.LANG
+    try:
+      ep.LANG = 'en'
+      self.assertEqual(ep.t('mode', m='lib'), 'storage mode: lib')
+      ep.LANG = 'zh-TW'
+      self.assertEqual(ep.t('summary', n=1, d='/tmp'), '共匯出 1 個檔案，目錄: /tmp')
+      ep.LANG = 'zh'
+      self.assertIn('存储模式', ep.t('mode', m='lib'))
+    finally:
+      ep.LANG = saved
+
+
 if __name__ == '__main__':
   unittest.main()

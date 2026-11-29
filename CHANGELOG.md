@@ -1,5 +1,13 @@
 # 更新记录
 
+## 1.2.0
+
+- 界面支持简体中文 / 繁體中文 / English 三套文案，`-l/--lang` 指定，`auto` 按 `LC_ALL` / `LC_MESSAGES` / `LANG` 推断；`-h` 的帮助正文也跟着语言切换。
+- README 三语化（`README.md` / `README.zh-TW.md` / `README.en.md`），补英文原理文档 `docs/principle.en.md`。
+- 补 `docs/images/` 效果图：DEX 尾部模式、DEX 常量池模式（含 `readelf` 校验）、混语言输出对照、英文输出。
+- 补三语相关单测，用例总数 13。
+- 用两个真实 Epic Protect 样本（尾部拼包 / 常量池）实测通过：前者导出 4 个 ABI 共 6 个 `.so`，后者导出 `libEpicD2C.so`。
+
 ## 1.1.0
 
 - 改为 `argparse` 命令行：支持多路径、目录递归、`-o/--out`、`-q/--quiet`、`-V/--version`。
